@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">লিখন কিবোর্ড</string>
+    <string name="ime_service_name">লিখন বাংলা কিবোর্ড</string>
+    <string name="subtype_bn_phonetic">বাংলা (ফোনেটিক)</string>
+    <string name="subtype_bn_direct">বাংলা (প্রভাত)</string>
+    <string name="subtype_bn_jatiya">বাংলা (জাতীয়)</string>
+    <string name="subtype_en_us">English (US)</string>
+
+    <string name="nav_home">হোম</string>
+    <string name="nav_test">চ্যাট টেস্ট</string>
+    <string name="nav_themes">থিম</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <string name="hero_badge">সহজ ও সুন্দর বাংলা টাইপিং</string>
+    <string name="hero_title">লিখন কিবোর্ড</string>
+    <string name="hero_subtitle">ফোনেটিক, প্রভাত, জাতীয়, ভয়েস টাইপিং ও ক্লিপবোর্ড — সব একসাথে</string>
+
+    <string name="cd_hero_banner">লিখন কিবোর্ডের ব্যানার ছবি</string>
+    <string name="cd_app_logo">লিখন কিবোর্ড লোগো</string>
+    <string name="cd_backspace">মুছে ফেলুন</string>
+    <string name="cd_shift">শিফট</string>
+    <string name="cd_enter">পাঠান বা এন্টার</string>
+    <string name="cd_emoji">ইমোজি</string>
+    <string name="cd_voice">ভয়েস টাইপিং</string>
+    <string name="cd_clipboard">ক্লিপবোর্ড</string>
+    <string name="cd_send_message">বার্তা পাঠান</string>
+    <string name="cd_clear_chat">চ্যাট পরিষ্কার করুন</string>
+    <string name="cd_switch_language">ভাষা পরিবর্তন করুন</string>
+    <string name="cd_next_ime">অন্য কিবোর্ডে যান</string>
+    <string name="cd_toggle_english">ইংলিশ বা বাংলায় পরিবর্তন করুন</string>
+    <string name="cd_numpad">বড় সংখ্যা কিপ্যাড</string>
+    <string name="cd_theme_selected">নির্বাচিত থিম</string>
+</resources>

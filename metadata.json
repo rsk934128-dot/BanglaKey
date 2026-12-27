@@ -1,0 +1,6 @@
+{
+  "name": "লিখন কিবোর্ড",
+  "description": "অ্যান্ড্রয়েড ফোনে সহজে বাংলায় চ্যাট করার জন্য আধুনিক ফোনেটিক ও বাংলা কিবোর্ড, ৬টি সুন্দর থিম, ইমোজি ও কুইক চ্যাট বাক্যসহ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

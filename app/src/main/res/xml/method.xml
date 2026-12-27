@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.example.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype
+        android:icon="@mipmap/ic_launcher"
+        android:imeSubtypeExtraValue="mode=phonetic"
+        android:imeSubtypeLocale="bn_BD"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_bn_phonetic"
+        android:languageTag="bn-BD"
+        android:overridesImplicitlyEnabledSubtype="false"
+        android:subtypeId="1001" />
+    <subtype
+        android:icon="@mipmap/ic_launcher"
+        android:imeSubtypeExtraValue="mode=probhat"
+        android:imeSubtypeLocale="bn_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_bn_direct"
+        android:languageTag="bn-IN"
+        android:subtypeId="1002" />
+    <subtype
+        android:icon="@mipmap/ic_launcher"
+        android:imeSubtypeExtraValue="mode=jatiya"
+        android:imeSubtypeLocale="bn_BD"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_bn_jatiya"
+        android:languageTag="bn-BD"
+        android:subtypeId="1004" />
+    <subtype
+        android:icon="@mipmap/ic_launcher"
+        android:imeSubtypeExtraValue="mode=english"
+        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_en_us"
+        android:languageTag="en-US"
+        android:subtypeId="1003" />
+</input-method>
