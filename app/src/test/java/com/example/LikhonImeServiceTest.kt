@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.speech.RecognizerIntent
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
@@ -378,5 +379,71 @@ class LikhonImeServiceTest {
 
         // Clean up test entries
         repo.settings.value.clipboardHistory.forEach { repo.removeClipboardEntry(it.id) }
+    }
+
+    @Test
+    fun `bengali voice typing enforces bn-BD locale and guards against English fallback`() {
+        val onlineIntent = SpeechTypingController.createRecognizerIntent(
+            languageTag = SpeechTypingController.LOCALE_BANGLA,
+            preferOffline = false,
+            callingPackage = "com.aistudio.likhonkbd.bnkqrt"
+        )
+        assertEquals("bn-BD", onlineIntent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        assertEquals("bn-BD", onlineIntent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE))
+        assertTrue(onlineIntent.getBooleanExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false))
+        assertEquals("com.aistudio.likhonkbd.bnkqrt", onlineIntent.getStringExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE))
+        assertFalse(onlineIntent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true))
+
+        val offlineIntent = SpeechTypingController.createRecognizerIntent(
+            languageTag = SpeechTypingController.LOCALE_BANGLA,
+            preferOffline = true,
+            callingPackage = "com.aistudio.likhonkbd.bnkqrt"
+        )
+        assertTrue(offlineIntent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false))
+
+        assertFalse(
+            SpeechTypingController.shouldUseOnDeviceEngine(
+                onDeviceSupported = true,
+                preferOnDevice = true,
+                hasConfirmedOfflinePack = false,
+                modelStatus = OfflineModelStatus.DOWNLOADABLE
+            )
+        )
+        assertFalse(
+            SpeechTypingController.shouldUseOnDeviceEngine(
+                onDeviceSupported = true,
+                preferOnDevice = true,
+                hasConfirmedOfflinePack = false,
+                modelStatus = OfflineModelStatus.UNKNOWN
+            )
+        )
+        assertTrue(
+            SpeechTypingController.shouldUseOnDeviceEngine(
+                onDeviceSupported = true,
+                preferOnDevice = true,
+                hasConfirmedOfflinePack = true,
+                modelStatus = OfflineModelStatus.AVAILABLE_OFFLINE
+            )
+        )
+
+        assertTrue(SpeechTypingController.isLikelyEnglishFallbackForBangla("bn-BD", "Banglad Bole English"))
+        assertFalse(SpeechTypingController.isLikelyEnglishFallbackForBangla("bn-BD", "আমি বাংলায় বলছি"))
+        assertFalse(SpeechTypingController.isLikelyEnglishFallbackForBangla("en-US", "Hello world"))
+        assertTrue(SpeechTypingController.isBanglaLocale("bn_IN"))
+
+        assertEquals(
+            SpeechTypingController.MIN_SPEECH_LENGTH_MS,
+            onlineIntent.getLongExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 0L)
+        )
+        assertEquals(
+            SpeechTypingController.COMPLETE_SILENCE_MS,
+            onlineIntent.getLongExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 0L)
+        )
+        assertEquals(
+            SpeechTypingController.POSSIBLY_COMPLETE_SILENCE_MS,
+            onlineIntent.getLongExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 0L)
+        )
+        assertTrue(SpeechTypingController.COMPLETE_SILENCE_MS >= 4_000L)
+        assertTrue(SpeechTypingController.MAX_SILENT_RETRIES >= 2)
     }
 }

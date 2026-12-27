@@ -175,8 +175,14 @@ class LikhonInputMethodService : InputMethodService() {
             },
             onFinalResult = { text ->
                 mainHandler.post {
-                    isVoiceListening = false
-                    voiceStatusText = ""
+                    isVoiceListening = speechController?.isListening == true
+                    voiceStatusText = if (isVoiceListening) {
+                        if (settings.appLanguage == com.example.data.AppLanguage.EN) {
+                            "Listening... tap Stop when done"
+                        } else {
+                            "বলতে থাকুন... শেষ হলে ⏹ চাপুন"
+                        }
+                    } else ""
                     commitCurrentComposing()
                     currentInputConnection?.let { ic ->
                         ic.commitText("$text ", 1)
@@ -673,8 +679,13 @@ class LikhonInputMethodService : InputMethodService() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
+        val effectiveTag = speechController?.resolveEffectiveLocale(voiceLocale) ?: voiceLocale
         val localePill = TextView(this).apply {
-            text = if (voiceLocale == SpeechTypingController.LOCALE_BANGLA) "বাংলা (bn-BD)" else "English (en-US)"
+            text = if (SpeechTypingController.isBanglaLocale(voiceLocale)) {
+                "বাংলা ($effectiveTag)"
+            } else {
+                "English (en-US)"
+            }
             typeface = bengaliTypeface
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(t.actionKeyContent.toInt())
@@ -683,7 +694,7 @@ class LikhonInputMethodService : InputMethodService() {
             setOnClickListener {
                 playFeedback()
                 speechController?.stopListening()
-                voiceLocale = if (voiceLocale == SpeechTypingController.LOCALE_BANGLA) {
+                voiceLocale = if (SpeechTypingController.isBanglaLocale(voiceLocale)) {
                     SpeechTypingController.LOCALE_ENGLISH
                 } else {
                     SpeechTypingController.LOCALE_BANGLA
@@ -825,9 +836,15 @@ class LikhonInputMethodService : InputMethodService() {
             voiceMicBtnView = micCircle
             actionRow.addView(micCircle)
 
-            if (voiceSnapshot.modelStatus == OfflineModelStatus.DOWNLOADABLE) {
+            if (voiceSnapshot.modelStatus == OfflineModelStatus.DOWNLOADABLE ||
+                voiceSnapshot.modelStatus == OfflineModelStatus.ONLINE_ONLY
+            ) {
                 val dlBtn = TextView(this).apply {
-                    text = if (isEnUi) "⬇ Offline Pack" else "⬇ অফলাইন প্যাক"
+                    text = if (voiceSnapshot.modelStatus == OfflineModelStatus.DOWNLOADABLE) {
+                        if (isEnUi) "⬇ Offline Pack" else "⬇ অফলাইন প্যাক"
+                    } else {
+                        if (isEnUi) "⚙ Voice Language" else "⚙ ভয়েস ভাষা"
+                    }
                     typeface = bengaliTypeface
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                     setTextColor(t.keyText.toInt())
@@ -844,8 +861,12 @@ class LikhonInputMethodService : InputMethodService() {
                     ).apply { marginStart = dp(12) }
                     setOnClickListener {
                         playFeedback()
-                        val dispatched = speechController?.triggerOfflineModelDownload(voiceLocale) == true
-                        if (!dispatched) {
+                        if (voiceSnapshot.modelStatus == OfflineModelStatus.DOWNLOADABLE) {
+                            val dispatched = speechController?.triggerOfflineModelDownload(voiceLocale) == true
+                            if (!dispatched) {
+                                openVoiceInputSettings()
+                            }
+                        } else {
                             openVoiceInputSettings()
                         }
                     }

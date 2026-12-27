@@ -106,7 +106,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var lastBanglaMode: InputMode =
         repo.settings.value.defaultMode.takeIf { it != InputMode.ENGLISH } ?: InputMode.PHONETIC
 
-    private val speechController = SpeechTypingController(
+    private val speechController: SpeechTypingController = SpeechTypingController(
         context = application,
         onSnapshotChanged = { snap ->
             _chatState.update { state ->
@@ -136,6 +136,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         },
         onFinalResult = { spokenText ->
+            val stillListening = speechController.isListening
+            val isEn = settings.value.appLanguage == AppLanguage.EN
             _chatState.update { state ->
                 val flushedBefore = state.textBeforeCursor + state.liveComposingPreview(settings.value)
                 val sep = if (flushedBefore.isNotEmpty() && !flushedBefore.endsWith(" ")) " " else ""
@@ -145,8 +147,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     committedText = nextText,
                     cursorIndex = flushedBefore.length + insert.length,
                     composingRaw = "",
-                    isVoiceListening = false,
-                    voiceStatusText = ""
+                    isVoiceListening = stillListening,
+                    voiceStatusText = if (stillListening) {
+                        if (isEn) "Listening... tap Stop when done" else "বলতে থাকুন... শেষ হলে ⏹ চাপুন"
+                    } else ""
                 )
             }
             repo.recordWordUsage(spokenText)
